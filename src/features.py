@@ -8,6 +8,12 @@ MIN_ORDERS = 30
 
 CANCELED = "Shipping canceled"
 
+# Clustering feature sets. avg_sales is near-constant across routes (~$180-220),
+# so standardizing it would inflate noise — it is a supplier-level feature only
+# (routes keep it in the table for reporting).
+ROUTE_FEATURES = ["mean_delay", "delay_std", "late_rate", "cancel_rate", "order_count"]
+SUPPLIER_FEATURES = ROUTE_FEATURES + ["avg_sales"]
+
 
 def _group_metrics(g: pd.DataFrame) -> pd.Series:
     """Compute the risk metrics for one route / supplier-proxy group.
