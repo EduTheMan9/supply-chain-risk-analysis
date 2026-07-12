@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
   "name": "tableBreachLog",
   "position": {
     "x": 560,
@@ -130,7 +130,64 @@
               }
             }
           ]
-        }
+        },
+        "howCreated": "User"
+      },
+      {
+        "name": "aa375f33bc48c3d50f5c",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "weekly_route_delay"
+              }
+            },
+            "Property": "route_key"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "55bc9b80d98a592c22f6",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "weekly_route_delay"
+              }
+            },
+            "Property": "week"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "e591b7ea187885a3aade",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "weekly_route_delay"
+              }
+            },
+            "Property": "Weekly Mean Delay"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "eb928ff63aabb35d9110",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "weekly_route_delay"
+              }
+            },
+            "Property": "Weekly Orders"
+          }
+        },
+        "type": "Advanced"
       }
     ]
   }

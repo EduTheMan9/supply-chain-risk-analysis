@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
   "name": "tableSuppliers",
   "position": {
     "x": 648,
@@ -122,5 +122,93 @@
       }
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "4638e418c93517e553ce",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "supplier_segments"
+              }
+            },
+            "Property": "supplier_key"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "efbc13c87cc92ba03c31",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "supplier_segments"
+              }
+            },
+            "Property": "segment"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "a735700fa3b3cbec18e2",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "supplier_segments"
+              }
+            },
+            "Property": "Supplier Late Rate"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "14f9d52916cf9855bc56",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "supplier_segments"
+              }
+            },
+            "Property": "Supplier Delay Std"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "eed4ebc14fefbbf0a1c1",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "supplier_segments"
+              }
+            },
+            "Property": "Supplier Avg Ticket"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "6aa665372a547348b55f",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "supplier_segments"
+              }
+            },
+            "Property": "Supplier Orders"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
   "name": "scatterRiskMap",
   "position": {
     "x": 648,
@@ -50,6 +50,24 @@
             }
           ]
         },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "Route Orders"
+                }
+              },
+              "queryRef": "route_segments.Route Orders",
+              "nativeQueryRef": "Route Orders"
+            }
+          ]
+        },
         "X": {
           "projections": [
             {
@@ -64,7 +82,8 @@
                 }
               },
               "queryRef": "route_segments.Route Late Rate",
-              "nativeQueryRef": "Route Late Rate"
+              "nativeQueryRef": "Route Late Rate",
+              "active": true
             }
           ]
         },
@@ -83,24 +102,6 @@
               },
               "queryRef": "route_segments.Route Delay Std",
               "nativeQueryRef": "Route Delay Std"
-            }
-          ]
-        },
-        "Size": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "route_segments"
-                    }
-                  },
-                  "Property": "Route Orders"
-                }
-              },
-              "queryRef": "route_segments.Route Orders",
-              "nativeQueryRef": "Route Orders"
             }
           ]
         }

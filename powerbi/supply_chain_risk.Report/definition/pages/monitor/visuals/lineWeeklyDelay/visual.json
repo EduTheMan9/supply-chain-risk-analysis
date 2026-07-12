@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
   "name": "lineWeeklyDelay",
   "position": {
     "x": 312,
@@ -67,5 +67,51 @@
       }
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "7115ef50e14b521309db",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "weekly_route_delay"
+              }
+            },
+            "Property": "week"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "bbdda02e367d69477fb7",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "weekly_route_delay"
+              }
+            },
+            "Property": "Weekly Mean Delay"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "2858c275e7dbc3344c6b",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "weekly_route_delay"
+              }
+            },
+            "Property": "Alert Threshold"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }
