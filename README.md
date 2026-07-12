@@ -73,6 +73,20 @@ py -m venv .venv
 .venv\Scripts\python -m jupyter nbconvert --to notebook --execute --inplace notebooks\analysis.ipynb
 ```
 
+## Dashboard (Power BI)
+
+A monitoring dashboard implementing the report's recommendation #5: KPI
+overview, weekly backbone delay control charts with alert thresholds, and
+cancellation hotspots.
+
+```
+.venv\Scripts\python.exe -m src.export   # writes powerbi/data/*.csv
+```
+
+Then assemble in Power BI Desktop following
+[powerbi/BUILD_GUIDE.md](powerbi/BUILD_GUIDE.md) (~30–45 min, all DAX included);
+apply [powerbi/theme.json](powerbi/theme.json) to match the project palette.
+
 ## Limitations
 
 No true supplier IDs (category × department proxy); the dataset is simulated, so

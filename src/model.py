@@ -9,6 +9,31 @@ from sklearn.preprocessing import StandardScaler
 # Keep the leading components that together explain this share of variance.
 VARIANCE_TARGET = 0.85
 
+# Business names for the final clusterings (routes k=7, suppliers k=5, both
+# with random_state=42 — the labels below are tied to that exact fit).
+ROUTE_K = 7
+SUPPLIER_K = 5
+
+ROUTE_CLUSTER_NAMES = {
+    0: "Chronic & volatile (Second Class)",
+    1: "Reliable workhorse (Standard)",
+    2: "Systematic over-promise (First Class)",
+    3: "Dependable niche",
+    4: "Coin-flip express (Same Day)",
+    5: "High-volume backbone (Standard)",
+    6: "Cancellation hotspot (Same Day)",
+}
+ROUTE_HIGH_RISK = [0, 2, 6]
+
+SUPPLIER_CLUSTER_NAMES = {
+    0: "Low-ticket, steadier",
+    1: "Core volume backbone",
+    2: "Mainstream mid-risk",
+    3: "Premium erratic niche",
+    4: "Ultra-high-ticket outlier",
+}
+SUPPLIER_HIGH_RISK = [3]
+
 
 def fit_pca(features: pd.DataFrame) -> tuple[PCA, pd.DataFrame, pd.DataFrame]:
     """Standardize `features`, fit a full PCA, and return

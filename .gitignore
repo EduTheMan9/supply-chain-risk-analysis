@@ -1,4 +1,6 @@
 data/
+powerbi/data/
+*.pbix
 .venv/
 __pycache__/
 .ipynb_checkpoints/
