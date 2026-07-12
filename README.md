@@ -6,6 +6,8 @@ risk entities → PCA → K-Means → an actionable risk report.
 
 ![Route risk map](figures/09_route_clusters.png)
 
+**➡ Full conclusions and per-problem action plan: [REPORT.md](REPORT.md)**
+
 ## Key findings
 
 - **57% of all orders arrive later than scheduled.** Lateness is the norm, and
