@@ -1,0 +1,71 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "name": "lineWeeklyDelay",
+  "position": {
+    "x": 312,
+    "y": 16,
+    "z": 2000,
+    "height": 420,
+    "width": 952,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "weekly_route_delay"
+                    }
+                  },
+                  "Property": "week"
+                }
+              },
+              "queryRef": "weekly_route_delay.week",
+              "nativeQueryRef": "week",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "weekly_route_delay"
+                    }
+                  },
+                  "Property": "Weekly Mean Delay"
+                }
+              },
+              "queryRef": "weekly_route_delay.Weekly Mean Delay",
+              "nativeQueryRef": "Weekly Mean Delay"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "weekly_route_delay"
+                    }
+                  },
+                  "Property": "Alert Threshold"
+                }
+              },
+              "queryRef": "weekly_route_delay.Alert Threshold",
+              "nativeQueryRef": "Alert Threshold"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

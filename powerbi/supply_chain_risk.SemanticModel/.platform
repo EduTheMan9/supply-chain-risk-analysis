@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "supply_chain_risk"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7f3a9c21-58d4-4b6e-9a1c-2e8f5d0b3c47"
+  }
+}

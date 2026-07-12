@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "name": "cardAlertWeeks",
+  "position": {
+    "x": 312,
+    "y": 452,
+    "z": 3000,
+    "height": 108,
+    "width": 232,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "weekly_route_delay"
+                    }
+                  },
+                  "Property": "Alert Weeks"
+                }
+              },
+              "queryRef": "weekly_route_delay.Alert Weeks",
+              "nativeQueryRef": "Alert Weeks"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

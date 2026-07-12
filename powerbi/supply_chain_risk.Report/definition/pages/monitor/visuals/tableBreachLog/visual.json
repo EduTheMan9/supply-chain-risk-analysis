@@ -1,0 +1,137 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "name": "tableBreachLog",
+  "position": {
+    "x": 560,
+    "y": 452,
+    "z": 4000,
+    "height": 252,
+    "width": 704,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "weekly_route_delay"
+                    }
+                  },
+                  "Property": "route_key"
+                }
+              },
+              "queryRef": "weekly_route_delay.route_key",
+              "nativeQueryRef": "route_key"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "weekly_route_delay"
+                    }
+                  },
+                  "Property": "week"
+                }
+              },
+              "queryRef": "weekly_route_delay.week",
+              "nativeQueryRef": "week"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "weekly_route_delay"
+                    }
+                  },
+                  "Property": "Weekly Mean Delay"
+                }
+              },
+              "queryRef": "weekly_route_delay.Weekly Mean Delay",
+              "nativeQueryRef": "Weekly Mean Delay"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "weekly_route_delay"
+                    }
+                  },
+                  "Property": "Weekly Orders"
+                }
+              },
+              "queryRef": "weekly_route_delay.Weekly Orders",
+              "nativeQueryRef": "Weekly Orders"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "fltBreach",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "weekly_route_delay"
+              }
+            },
+            "Property": "consec_breach"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "weekly_route_delay",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "consec_breach"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "1L"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

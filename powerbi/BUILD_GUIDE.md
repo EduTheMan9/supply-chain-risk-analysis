@@ -1,157 +1,97 @@
-# Power BI Dashboard — Build Guide
+# Power BI Dashboard — Open & Verify Guide
 
-Assembles the **Supply Chain Risk Monitor** in Power BI Desktop (tested against
-2.155, Store version) from the exported tables. Time: ~30–45 min. Every number
-you'll see is reproducible from `notebooks/analysis.ipynb`.
+The dashboard ships as a **pre-built Power BI Project** (`supply_chain_risk.pbip`):
+the semantic model (tables, relationships, all DAX measures, the alert rule) and
+the three report pages are authored as code and validated against Microsoft's
+published PBIR JSON schemas. You open it, refresh, and verify — no manual
+assembly.
 
-**Before starting** — regenerate the data (only needed after the analysis changes):
+## 1. Generate the data (first time, or after the analysis changes)
 
 ```
 .venv\Scripts\python.exe -m src.export
 ```
 
-This writes 4 CSVs into `powerbi/data/`:
+Writes 4 CSVs to `powerbi/data/` (gitignored). The model's Power Query loads them
+from the **absolute path** `C:\Users\eduar\Supply_Chain_Analysis\powerbi\data\` —
+if you move the project folder, update the paths in
+`supply_chain_risk.SemanticModel/model.bim` (4 occurrences) or in
+Power BI Desktop → Transform data.
 
-| Table | Grain | Rows | Purpose |
-|---|---|---|---|
-| `fact_orders` | order item | 180,519 | all slicing/filtering |
-| `route_segments` | region × mode | 92 | segment names, high-risk flags, revenue |
-| `supplier_segments` | category × department | 51 | supplier segment names |
-| `weekly_route_delay` | route × week | ~2,800 | the monitor page |
+## 2. Open
 
----
+Double-click `powerbi/supply_chain_risk.pbip` (or File → Open in Power BI
+Desktop). The project ships without cached data, so visuals start empty:
+**Home → Refresh** loads the CSVs (~15 s).
 
-## 1. Import & model
+If Desktop shows a *blocking error* naming a specific file, note the file and
+error message — the report definition is externally authored and any
+incompatibility with your Desktop version will point at one file. (Report it
+back and it can be fixed; the semantic model and report are independent, so a
+report-layer error never affects the model/DAX.)
 
-1. **Get Data → Text/CSV** — import all four files from `powerbi/data/`.
-2. In Power Query, confirm types: `order_date` and `week` = Date/Time,
-   `is_late` / `is_canceled` / `high_risk` = Whole Number, rates = Decimal.
-   **Close & Apply.**
-3. **Model view** — create these relationships (all many-to-one, single
-   direction, from fact side to dimension side):
-   - `fact_orders[route_key]` → `route_segments[route_key]`
-   - `fact_orders[supplier_key]` → `supplier_segments[supplier_key]`
-   - `weekly_route_delay[route_key]` → `route_segments[route_key]`
-4. **View → Themes → Browse for themes** → select `powerbi/theme.json`.
+## 3. Verify — the sanity checklist
 
-## 2. Measures
-
-Create on `fact_orders` (Modeling → New measure), verbatim:
-
-```dax
-Total Orders = COUNTROWS(fact_orders)
-
-Total Revenue = SUM(fact_orders[sales])
-
-Late Rate = AVERAGE(fact_orders[is_late])
-
-Cancel Rate = AVERAGE(fact_orders[is_canceled])
-
-Mean Delay (days) = AVERAGE(fact_orders[delivery_delay])
-
-High-Risk Revenue = CALCULATE([Total Revenue], route_segments[high_risk] = 1)
-
-High-Risk Revenue % = DIVIDE([High-Risk Revenue], [Total Revenue])
-```
-
-Format `Late Rate`, `Cancel Rate`, `High-Risk Revenue %` as percentages (1
-decimal), `Mean Delay (days)` as decimal (2), revenue as currency ($, 0 decimals).
-
-On `weekly_route_delay`, one **calculated column** for the alert rule from
-REPORT.md (mean delay > +0.3 days for 2 consecutive weeks):
-
-```dax
-consec_breach =
-VAR thisWeek = weekly_route_delay[week]
-VAR thisRoute = weekly_route_delay[route_key]
-VAR prevWeekDelay =
-    CALCULATE(
-        MAX(weekly_route_delay[mean_delay]),
-        FILTER(
-            ALL(weekly_route_delay),
-            weekly_route_delay[route_key] = thisRoute
-                && weekly_route_delay[week]
-                    = CALCULATE(
-                        MAX(weekly_route_delay[week]),
-                        FILTER(
-                            ALL(weekly_route_delay),
-                            weekly_route_delay[route_key] = thisRoute
-                                && weekly_route_delay[week] < thisWeek
-                        )
-                    )
-        )
-    )
-RETURN
-IF(weekly_route_delay[mean_delay] > 0.3 && prevWeekDelay > 0.3, 1, 0)
-```
-
-And one measure:
-
-```dax
-Alert Weeks = CALCULATE(SUM(weekly_route_delay[consec_breach]))
-```
-
-## 3. Page 1 — Network risk overview
-
-- **Four cards** across the top: `Late Rate`, `Mean Delay (days)`,
-  `Cancel Rate`, `High-Risk Revenue %`.
-  Expected values: **57.3% · 0.57 · 4.3% · 34.9%** — if these don't match,
-  stop and re-check the import.
-- **Bar chart** (left, half width): *Revenue by route segment*.
-  Y = `route_segments[segment]`, X = `Total Revenue`, sorted descending.
-  Conditional formatting on bar color: Format → Data colors → fx → rule on
-  `MAX(route_segments[high_risk])` — `1` → `#d03b3b`, `0` → `#898781`.
-- **Scatter chart** (right): *Where each route sits*.
-  Values = `route_segments[route_key]`, X = `late_rate`, Y = `delay_std`,
-  Size = `order_count`, Legend = `segment`. The theme's 8 colors map the 7
-  segments; First Class routes will stack at x=1.0, y=0.
-- **Table** (bottom): top risky routes. Fields: `route_key`, `segment`,
-  `late_rate`, `mean_delay`, `cancel_rate`, `revenue`; filter (visual-level):
-  `high_risk` = 1; sort by `revenue` descending.
-
-## 4. Page 2 — Backbone monitor
-
-The REPORT.md recommendation #5 made real.
-
-- **Slicer** (left rail): `route_segments[route_key]`, list style. Default
-  selection: `Central America | Standard Class` and
-  `Western Europe | Standard Class`.
-- **Line chart** (main): X = `weekly_route_delay[week]`, Y = average of
-  `mean_delay`, Legend = `route_key`.
-  Add the threshold: Analytics pane → **Constant line** at `0.3`, color
-  `#d03b3b`, dashed off (solid), label "alert threshold +0.3d".
-- **Card**: `Alert Weeks` — weeks in consecutive breach for the current
-  selection.
-- **Table** (below): breach log. Fields: `route_key`, `week`, `mean_delay`,
-  `orders`; visual-level filter `consec_breach` = 1; sort by `week` descending.
-- Optional: second line chart with `delay_std` to watch volatility drift.
-
-## 5. Page 3 — Hotspots & suppliers
-
-- **Bar chart** (left): *Cancellation hotspots*.
-  Y = `route_segments[route_key]`, X = average of `cancel_rate`, top 8 by
-  `cancel_rate` (visual-level Top N filter). Analytics → Constant line at
-  `0.043`, label "network avg 4.3%". Conditional color rule: `cancel_rate`
-  \> 0.10 → `#d03b3b`, else `#2a78d6`.
-- **Table** (right): supplier segments. Fields from `supplier_segments`:
-  `supplier_key`, `segment`, `late_rate`, `delay_std`, `avg_sales`,
-  `order_count`; conditional background on `late_rate` (white → `#d03b3b`).
-  Sort by `late_rate` descending — Golf Bags & Carts should top the list at
-  68.9%.
-
-## 6. Save
-
-Save as `powerbi/supply_chain_risk.pbix`. The file is gitignored (binary, and
-regenerable from data + this guide); screenshot the overview page into
-`figures/13_dashboard.png` if you want it in the README.
-
-## Sanity checklist
+Page **Network risk overview**:
 
 | Check | Expected |
 |---|---|
-| Card: Late Rate | 57.3% |
-| Card: Cancel Rate | 4.3% |
-| Card: High-Risk Revenue % | 34.9% |
-| Scatter: First Class routes | vertical stack at late_rate = 100%, σ = 0 |
-| Hotspot bar: Southern Africa \| Same Day | 16.0% |
-| Supplier table top row | Golf Bags & Carts \| Outdoors, 68.9% |
+| Card: Late Rate | **57.3%** |
+| Card: Mean Delay (days) | **0.57** |
+| Card: Cancel Rate | **4.3%** |
+| Card: High-Risk Revenue % | **34.9%** |
+| Scatter: First Class routes | stack at late rate 100%, delay std 0 |
+| Table (bottom) | high-risk routes only, Western Europe · Second Class first |
+
+Page **Backbone delay monitor**: select `Central America | Standard Class` in
+the slicer — the weekly line should hover near 0 delay, well under the 0.30
+alert line. The breach-log table lists only consecutive-breach weeks.
+
+Page **Hotspots & suppliers**: cancel-rate bar topped by
+`Southern Africa | Same Day` (16.0%); supplier table topped by
+`Golf Bags & Carts | Outdoors` (68.9%).
+
+## 4. Two optional finishing touches (UI-only)
+
+1. **Theme**: View → Themes → Browse for themes → `powerbi/theme.json`
+   (project palette; high-risk red `#d03b3b` stays reserved).
+2. **Top N on the cancel bar** (Hotspots page): visual-level filter →
+   Top N → 8 by `Route Cancel Rate`, to match the report figure.
+3. Conditional red on the revenue bar: Format → Bars → Colors → fx → rule
+   `MAX(route_segments[high_risk]) = 1` → `#d03b3b`.
+
+## 5. Save
+
+Saving may prompt to upgrade storage formats (TMDL/PBIR) — either choice is
+fine. Export a `.pbix` via File → Save As if you want a single shareable file
+(`*.pbix` is gitignored).
+
+---
+
+## What's inside (for reference / interviews)
+
+```
+powerbi/
+├── supply_chain_risk.pbip            # project entry point
+├── supply_chain_risk.SemanticModel/
+│   └── model.bim                     # TMSL: 4 tables (M partitions over the
+│                                     #   CSVs), 3 relationships, 21 measures,
+│                                     #   consec_breach calculated column
+└── supply_chain_risk.Report/
+    └── definition/                   # PBIR: 3 pages, 13 visuals, all
+                                      #   schema-validated JSON
+```
+
+Key DAX shipped in the model:
+
+- `Late Rate = AVERAGE(fact_orders[is_late])` — flags exported as 0/1 exactly so
+  rates reduce to averages.
+- `High-Risk Revenue % = DIVIDE(CALCULATE([Total Revenue],
+  route_segments[high_risk] = 1), [Total Revenue])` — filter context flows
+  fact ← route_segments through the `route_key` relationship.
+- `consec_breach` (calculated column on `weekly_route_delay`) — 1 when a route's
+  weekly mean delay exceeds +0.3 days for the second consecutive week;
+  `Alert Weeks = SUM(consec_breach)` drives the monitor card and breach log.
+- The monitor line chart plots `Weekly Mean Delay` against a constant
+  `Alert Threshold = 0.3` measure — a measure-as-reference-line, which survives
+  format changes better than an Analytics-pane constant line.

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "name": "tableSuppliers",
+  "position": {
+    "x": 648,
+    "y": 16,
+    "z": 2000,
+    "height": 688,
+    "width": 616,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "supplier_segments"
+                    }
+                  },
+                  "Property": "supplier_key"
+                }
+              },
+              "queryRef": "supplier_segments.supplier_key",
+              "nativeQueryRef": "supplier_key"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "supplier_segments"
+                    }
+                  },
+                  "Property": "segment"
+                }
+              },
+              "queryRef": "supplier_segments.segment",
+              "nativeQueryRef": "segment"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "supplier_segments"
+                    }
+                  },
+                  "Property": "Supplier Late Rate"
+                }
+              },
+              "queryRef": "supplier_segments.Supplier Late Rate",
+              "nativeQueryRef": "Supplier Late Rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "supplier_segments"
+                    }
+                  },
+                  "Property": "Supplier Delay Std"
+                }
+              },
+              "queryRef": "supplier_segments.Supplier Delay Std",
+              "nativeQueryRef": "Supplier Delay Std"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "supplier_segments"
+                    }
+                  },
+                  "Property": "Supplier Avg Ticket"
+                }
+              },
+              "queryRef": "supplier_segments.Supplier Avg Ticket",
+              "nativeQueryRef": "Supplier Avg Ticket"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "supplier_segments"
+                    }
+                  },
+                  "Property": "Supplier Orders"
+                }
+              },
+              "queryRef": "supplier_segments.Supplier Orders",
+              "nativeQueryRef": "Supplier Orders"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "supplier_segments"
+                  }
+                },
+                "Property": "Supplier Late Rate"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

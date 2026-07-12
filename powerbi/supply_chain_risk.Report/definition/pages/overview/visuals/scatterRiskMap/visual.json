@@ -1,0 +1,111 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "name": "scatterRiskMap",
+  "position": {
+    "x": 648,
+    "y": 140,
+    "z": 6000,
+    "height": 280,
+    "width": 616,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "route_key"
+                }
+              },
+              "queryRef": "route_segments.route_key",
+              "nativeQueryRef": "route_key",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "segment"
+                }
+              },
+              "queryRef": "route_segments.segment",
+              "nativeQueryRef": "segment"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "Route Late Rate"
+                }
+              },
+              "queryRef": "route_segments.Route Late Rate",
+              "nativeQueryRef": "Route Late Rate"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "Route Delay Std"
+                }
+              },
+              "queryRef": "route_segments.Route Delay Std",
+              "nativeQueryRef": "Route Delay Std"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "Route Orders"
+                }
+              },
+              "queryRef": "route_segments.Route Orders",
+              "nativeQueryRef": "Route Orders"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

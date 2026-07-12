@@ -1,0 +1,234 @@
+{
+  "name": "SupplyChainRisk",
+  "compatibilityLevel": 1550,
+  "model": {
+    "culture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": true
+    },
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "tables": [
+      {
+        "name": "fact_orders",
+        "columns": [
+          { "name": "order_date", "dataType": "dateTime", "sourceColumn": "order_date", "summarizeBy": "none" },
+          { "name": "order_region", "dataType": "string", "sourceColumn": "order_region", "summarizeBy": "none" },
+          { "name": "market", "dataType": "string", "sourceColumn": "market", "summarizeBy": "none" },
+          { "name": "shipping_mode", "dataType": "string", "sourceColumn": "shipping_mode", "summarizeBy": "none" },
+          { "name": "category", "dataType": "string", "sourceColumn": "category", "summarizeBy": "none" },
+          { "name": "department", "dataType": "string", "sourceColumn": "department", "summarizeBy": "none" },
+          { "name": "sales", "dataType": "double", "sourceColumn": "sales", "summarizeBy": "none" },
+          { "name": "profit", "dataType": "double", "sourceColumn": "profit", "summarizeBy": "none" },
+          { "name": "delivery_delay", "dataType": "int64", "sourceColumn": "delivery_delay", "summarizeBy": "none" },
+          { "name": "is_late", "dataType": "int64", "sourceColumn": "is_late", "summarizeBy": "none" },
+          { "name": "is_canceled", "dataType": "int64", "sourceColumn": "is_canceled", "summarizeBy": "none" },
+          { "name": "route_key", "dataType": "string", "sourceColumn": "route_key", "summarizeBy": "none" },
+          { "name": "supplier_key", "dataType": "string", "sourceColumn": "supplier_key", "summarizeBy": "none" }
+        ],
+        "measures": [
+          { "name": "Total Orders", "expression": "COUNTROWS(fact_orders)", "formatString": "#,0" },
+          { "name": "Total Revenue", "expression": "SUM(fact_orders[sales])", "formatString": "$#,0" },
+          { "name": "Late Rate", "expression": "AVERAGE(fact_orders[is_late])", "formatString": "0.0%" },
+          { "name": "Cancel Rate", "expression": "AVERAGE(fact_orders[is_canceled])", "formatString": "0.0%" },
+          { "name": "Mean Delay (days)", "expression": "AVERAGE(fact_orders[delivery_delay])", "formatString": "0.00" },
+          { "name": "High-Risk Revenue", "expression": "CALCULATE([Total Revenue], route_segments[high_risk] = 1)", "formatString": "$#,0" },
+          { "name": "High-Risk Revenue %", "expression": "DIVIDE([High-Risk Revenue], [Total Revenue])", "formatString": "0.0%" }
+        ],
+        "partitions": [
+          {
+            "name": "fact_orders",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\eduar\\Supply_Chain_Analysis\\powerbi\\data\\fact_orders.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedType = Table.TransformColumnTypes(PromotedHeaders,{{\"order_date\", type datetime}, {\"order_region\", type text}, {\"market\", type text}, {\"shipping_mode\", type text}, {\"category\", type text}, {\"department\", type text}, {\"sales\", type number}, {\"profit\", type number}, {\"delivery_delay\", Int64.Type}, {\"is_late\", Int64.Type}, {\"is_canceled\", Int64.Type}, {\"route_key\", type text}, {\"supplier_key\", type text}})",
+                "in",
+                "    ChangedType"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "route_segments",
+        "columns": [
+          { "name": "Order Region", "dataType": "string", "sourceColumn": "Order Region", "summarizeBy": "none" },
+          { "name": "Shipping Mode", "dataType": "string", "sourceColumn": "Shipping Mode", "summarizeBy": "none" },
+          { "name": "mean_delay", "dataType": "double", "sourceColumn": "mean_delay", "summarizeBy": "none" },
+          { "name": "delay_std", "dataType": "double", "sourceColumn": "delay_std", "summarizeBy": "none" },
+          { "name": "late_rate", "dataType": "double", "sourceColumn": "late_rate", "summarizeBy": "none" },
+          { "name": "cancel_rate", "dataType": "double", "sourceColumn": "cancel_rate", "summarizeBy": "none" },
+          { "name": "order_count", "dataType": "int64", "sourceColumn": "order_count", "summarizeBy": "none" },
+          { "name": "avg_sales", "dataType": "double", "sourceColumn": "avg_sales", "summarizeBy": "none" },
+          { "name": "segment", "dataType": "string", "sourceColumn": "segment", "summarizeBy": "none" },
+          { "name": "high_risk", "dataType": "int64", "sourceColumn": "high_risk", "summarizeBy": "none" },
+          { "name": "route_key", "dataType": "string", "sourceColumn": "route_key", "summarizeBy": "none" },
+          { "name": "revenue", "dataType": "double", "sourceColumn": "revenue", "summarizeBy": "none" }
+        ],
+        "measures": [
+          { "name": "Route Late Rate", "expression": "AVERAGE(route_segments[late_rate])", "formatString": "0.0%" },
+          { "name": "Route Delay Std", "expression": "AVERAGE(route_segments[delay_std])", "formatString": "0.00" },
+          { "name": "Route Mean Delay", "expression": "AVERAGE(route_segments[mean_delay])", "formatString": "0.00" },
+          { "name": "Route Cancel Rate", "expression": "AVERAGE(route_segments[cancel_rate])", "formatString": "0.0%" },
+          { "name": "Route Orders", "expression": "SUM(route_segments[order_count])", "formatString": "#,0" },
+          { "name": "Route Revenue", "expression": "SUM(route_segments[revenue])", "formatString": "$#,0" }
+        ],
+        "partitions": [
+          {
+            "name": "route_segments",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\eduar\\Supply_Chain_Analysis\\powerbi\\data\\route_segments.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedType = Table.TransformColumnTypes(PromotedHeaders,{{\"Order Region\", type text}, {\"Shipping Mode\", type text}, {\"mean_delay\", type number}, {\"delay_std\", type number}, {\"late_rate\", type number}, {\"cancel_rate\", type number}, {\"order_count\", Int64.Type}, {\"avg_sales\", type number}, {\"segment\", type text}, {\"high_risk\", Int64.Type}, {\"route_key\", type text}, {\"revenue\", type number}})",
+                "in",
+                "    ChangedType"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "supplier_segments",
+        "columns": [
+          { "name": "Category Name", "dataType": "string", "sourceColumn": "Category Name", "summarizeBy": "none" },
+          { "name": "Department Name", "dataType": "string", "sourceColumn": "Department Name", "summarizeBy": "none" },
+          { "name": "mean_delay", "dataType": "double", "sourceColumn": "mean_delay", "summarizeBy": "none" },
+          { "name": "delay_std", "dataType": "double", "sourceColumn": "delay_std", "summarizeBy": "none" },
+          { "name": "late_rate", "dataType": "double", "sourceColumn": "late_rate", "summarizeBy": "none" },
+          { "name": "cancel_rate", "dataType": "double", "sourceColumn": "cancel_rate", "summarizeBy": "none" },
+          { "name": "order_count", "dataType": "int64", "sourceColumn": "order_count", "summarizeBy": "none" },
+          { "name": "avg_sales", "dataType": "double", "sourceColumn": "avg_sales", "summarizeBy": "none" },
+          { "name": "segment", "dataType": "string", "sourceColumn": "segment", "summarizeBy": "none" },
+          { "name": "high_risk", "dataType": "int64", "sourceColumn": "high_risk", "summarizeBy": "none" },
+          { "name": "supplier_key", "dataType": "string", "sourceColumn": "supplier_key", "summarizeBy": "none" }
+        ],
+        "measures": [
+          { "name": "Supplier Late Rate", "expression": "AVERAGE(supplier_segments[late_rate])", "formatString": "0.0%" },
+          { "name": "Supplier Delay Std", "expression": "AVERAGE(supplier_segments[delay_std])", "formatString": "0.00" },
+          { "name": "Supplier Avg Ticket", "expression": "AVERAGE(supplier_segments[avg_sales])", "formatString": "$#,0" },
+          { "name": "Supplier Orders", "expression": "SUM(supplier_segments[order_count])", "formatString": "#,0" }
+        ],
+        "partitions": [
+          {
+            "name": "supplier_segments",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\eduar\\Supply_Chain_Analysis\\powerbi\\data\\supplier_segments.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedType = Table.TransformColumnTypes(PromotedHeaders,{{\"Category Name\", type text}, {\"Department Name\", type text}, {\"mean_delay\", type number}, {\"delay_std\", type number}, {\"late_rate\", type number}, {\"cancel_rate\", type number}, {\"order_count\", Int64.Type}, {\"avg_sales\", type number}, {\"segment\", type text}, {\"high_risk\", Int64.Type}, {\"supplier_key\", type text}})",
+                "in",
+                "    ChangedType"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "weekly_route_delay",
+        "columns": [
+          { "name": "route_key", "dataType": "string", "sourceColumn": "route_key", "summarizeBy": "none" },
+          { "name": "week", "dataType": "dateTime", "sourceColumn": "week", "summarizeBy": "none" },
+          { "name": "mean_delay", "dataType": "double", "sourceColumn": "mean_delay", "summarizeBy": "none" },
+          { "name": "delay_std", "dataType": "double", "sourceColumn": "delay_std", "summarizeBy": "none" },
+          { "name": "orders", "dataType": "int64", "sourceColumn": "orders", "summarizeBy": "none" },
+          {
+            "name": "consec_breach",
+            "dataType": "int64",
+            "type": "calculated",
+            "isDataTypeInferred": true,
+            "summarizeBy": "none",
+            "expression": [
+              "",
+              "VAR thisWeek = weekly_route_delay[week]",
+              "VAR thisRoute = weekly_route_delay[route_key]",
+              "VAR prevWeek =",
+              "    CALCULATE(",
+              "        MAX(weekly_route_delay[week]),",
+              "        FILTER(",
+              "            ALL(weekly_route_delay),",
+              "            weekly_route_delay[route_key] = thisRoute",
+              "                && weekly_route_delay[week] < thisWeek",
+              "        )",
+              "    )",
+              "VAR prevDelay =",
+              "    CALCULATE(",
+              "        MAX(weekly_route_delay[mean_delay]),",
+              "        FILTER(",
+              "            ALL(weekly_route_delay),",
+              "            weekly_route_delay[route_key] = thisRoute",
+              "                && weekly_route_delay[week] = prevWeek",
+              "        )",
+              "    )",
+              "RETURN",
+              "    IF(weekly_route_delay[mean_delay] > 0.3 && prevDelay > 0.3, 1, 0)"
+            ]
+          }
+        ],
+        "measures": [
+          { "name": "Weekly Mean Delay", "expression": "AVERAGE(weekly_route_delay[mean_delay])", "formatString": "0.00" },
+          { "name": "Alert Threshold", "expression": "0.3", "formatString": "0.00" },
+          { "name": "Alert Weeks", "expression": "SUM(weekly_route_delay[consec_breach])", "formatString": "#,0" },
+          { "name": "Weekly Orders", "expression": "SUM(weekly_route_delay[orders])", "formatString": "#,0" }
+        ],
+        "partitions": [
+          {
+            "name": "weekly_route_delay",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"C:\\Users\\eduar\\Supply_Chain_Analysis\\powerbi\\data\\weekly_route_delay.csv\"),[Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    ChangedType = Table.TransformColumnTypes(PromotedHeaders,{{\"route_key\", type text}, {\"week\", type datetime}, {\"mean_delay\", type number}, {\"delay_std\", type number}, {\"orders\", Int64.Type}})",
+                "in",
+                "    ChangedType"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "rel_fact_routes",
+        "fromTable": "fact_orders",
+        "fromColumn": "route_key",
+        "toTable": "route_segments",
+        "toColumn": "route_key"
+      },
+      {
+        "name": "rel_fact_suppliers",
+        "fromTable": "fact_orders",
+        "fromColumn": "supplier_key",
+        "toTable": "supplier_segments",
+        "toColumn": "supplier_key"
+      },
+      {
+        "name": "rel_weekly_routes",
+        "fromTable": "weekly_route_delay",
+        "fromColumn": "route_key",
+        "toTable": "route_segments",
+        "toColumn": "route_key"
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"fact_orders\",\"route_segments\",\"supplier_segments\",\"weekly_route_delay\"]"
+      }
+    ]
+  }
+}

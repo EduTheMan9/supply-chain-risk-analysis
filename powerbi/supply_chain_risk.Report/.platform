@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "supply_chain_risk"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b4e2f8d6-91a3-4c75-8e0b-6d1a9f4e2c58"
+  }
+}

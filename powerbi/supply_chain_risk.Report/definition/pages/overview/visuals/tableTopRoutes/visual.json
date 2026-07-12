@@ -1,0 +1,183 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "name": "tableTopRoutes",
+  "position": {
+    "x": 16,
+    "y": 436,
+    "z": 7000,
+    "height": 268,
+    "width": 1248,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "route_key"
+                }
+              },
+              "queryRef": "route_segments.route_key",
+              "nativeQueryRef": "route_key"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "segment"
+                }
+              },
+              "queryRef": "route_segments.segment",
+              "nativeQueryRef": "segment"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "Route Late Rate"
+                }
+              },
+              "queryRef": "route_segments.Route Late Rate",
+              "nativeQueryRef": "Route Late Rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "Route Mean Delay"
+                }
+              },
+              "queryRef": "route_segments.Route Mean Delay",
+              "nativeQueryRef": "Route Mean Delay"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "Route Cancel Rate"
+                }
+              },
+              "queryRef": "route_segments.Route Cancel Rate",
+              "nativeQueryRef": "Route Cancel Rate"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "route_segments"
+                    }
+                  },
+                  "Property": "Route Revenue"
+                }
+              },
+              "queryRef": "route_segments.Route Revenue",
+              "nativeQueryRef": "Route Revenue"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "route_segments"
+                  }
+                },
+                "Property": "Route Revenue"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "fltHighRisk",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "route_segments"
+              }
+            },
+            "Property": "high_risk"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "route_segments",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "high_risk"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "1L"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
